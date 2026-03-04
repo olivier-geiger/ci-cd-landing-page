@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Xcode Cloud – Guide CI/CD Apple natif pour apps iOS & macOS</title>
+<meta name="description" content="Tutoriel complet Xcode Cloud en français pour automatiser vos builds, tests et déploiements d'apps iOS et macOS avec une CI/CD 100 % native Apple.">
+<meta name="keywords" content="Xcode Cloud, CI CD iOS, CI/CD Apple, pipeline iOS, automatisation build iOS, tests Xcode, TestFlight, App Store Connect">
+<meta name="robots" content="index,follow">
+<meta name="author" content="Olivier">
+
+<link rel="canonical" href="https://example.com/">
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Xcode Cloud – Guide CI/CD Apple natif pour apps iOS & macOS">
+<meta property="og:description" content="Découvrez comment configurer Xcode Cloud, vos workflows CI/CD, tests automatisés et déploiements TestFlight / App Store étape par étape.">
+<meta property="og:url" content="https://example.com/">
+<meta property="og:site_name" content="Xcode Cloud Tutorial">
+<meta property="og:image" content="https://example.com/og-image-xcode-cloud.png">
+
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Xcode Cloud – Guide CI/CD Apple natif">
+<meta name="twitter:description" content="Automatisez vos builds, tests et déploiements iOS & macOS avec Xcode Cloud. Guide CI/CD complet en français.">
+<meta name="twitter:image" content="https://example.com/og-image-xcode-cloud.png">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "inLanguage": "fr-FR",
+  "headline": "Xcode Cloud – Guide CI/CD Apple natif pour apps iOS & macOS",
+  "description": "Tutoriel complet Xcode Cloud en français pour automatiser vos builds, tests et déploiements d'apps iOS et macOS avec une CI/CD 100 % native Apple.",
+  "author": {
+    "@type": "Person",
+    "name": "Olivier"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Xcode Cloud Tutorial"
+  },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://example.com/"
+  }
+}
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,400;0,700;1,300&family=DM+Mono:wght@300;400;500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="hero-badge">
+    <span></span>
+    CI/CD · Apple Native
+  </div>
+  <h1>Xcode<br><em>Cloud</em></h1>
+  <p class="hero-sub">Le guide complet pour automatiser vos builds, tests et déploiements iOS & macOS.</p>
+  <div class="hero-meta">
+    <div class="hero-meta-item"><strong>7</strong><span>sections</span></div>
+    <div class="hero-meta-item"><strong>~45</strong><span>min lecture</span></div>
+    <div class="hero-meta-item"><strong>Xcode 14+</strong><span>requis</span></div>
+  </div>
+</header>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner">
+    <a href="#intro">01 · Introduction</a>
+    <a href="#concepts">02 · Concepts</a>
+    <a href="#setup">03 · Configuration</a>
+    <a href="#workflow">04 · Workflows</a>
+    <a href="#tests">05 · Tests</a>
+    <a href="#deploy">06 · Déploiement</a>
+    <a href="#avance">07 · Avancé</a>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<main>
+
+  <!-- ── 01 INTRODUCTION ── -->
+  <section id="intro">
+    <div class="section-header">
+      <span class="section-num">01</span>
+      <div class="section-line"></div>
+    </div>
+    <h2>Qu'est-ce qu'<em>Xcode Cloud</em> ?</h2>
+    <p>Xcode Cloud est le service CI/CD intégré nativement dans Xcode et App Store Connect, lancé par Apple en 2022. Il permet d'automatiser la compilation, les tests et la distribution de vos apps Apple sans configurer de serveur externe.</p>
+    <p>Contrairement à des solutions tierces (GitHub Actions, Bitrise, Fastlane), Xcode Cloud s'intègre directement dans l'écosystème Apple : il accède à vos certificats, provisioning profiles et TestFlight sans configuration manuelle.</p>
+
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-icon">⚡️</div>
+        <h4>Natif Apple</h4>
+        <p>Intégré à Xcode, App Store Connect et TestFlight. Zéro friction pour les devs Apple.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">🔐</div>
+        <h4>Gestion auto des certs</h4>
+        <p>Apple gère automatiquement les certificats et provisioning profiles.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">🧪</div>
+        <h4>Tests sur vrais devices</h4>
+        <p>Exécutez vos tests sur simulateurs et appareils physiques gérés par Apple.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">🚀</div>
+        <h4>TestFlight intégré</h4>
+        <p>Distribution automatique vers vos testeurs internes et externes.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">🌿</div>
+        <h4>Multi-branch</h4>
+        <p>Déclenchez des workflows différents selon la branche (main, develop, release…).</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">📊</div>
+        <h4>Métriques & Logs</h4>
+        <p>Rapports détaillés, logs de build et résultats de tests accessibles dans Xcode.</p>
+      </div>
+    </div>
+
+    <div class="note">
+      <strong>💡 Prérequis :</strong> Xcode 13.4.1 minimum (14+ recommandé), un Apple Developer Program actif (individuel ou organisation), et un dépôt Git hébergé sur GitHub, Bitbucket, GitLab ou Azure DevOps.
+    </div>
+  </section>
+
+  <!-- ── 02 CONCEPTS ── -->
+  <section id="concepts">
+    <div class="section-header">
+      <span class="section-num">02</span>
+      <div class="section-line"></div>
+    </div>
+    <h2>Concepts <em>clés</em></h2>
+    <p>Avant de configurer votre premier pipeline, comprenez les trois entités centrales d'Xcode Cloud.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Entité</th>
+            <th>Rôle</th>
+            <th>Analogie</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Product</strong></td>
+            <td>Votre app (target Xcode). Point d'entrée de tout CI.</td>
+            <td>Le projet</td>
+          </tr>
+          <tr>
+            <td><strong>Workflow</strong></td>
+            <td>Ensemble de règles : triggers, actions, post-actions.</td>
+            <td>La "pipeline"</td>
+          </tr>
+          <tr>
+            <td><strong>Build</strong></td>
+            <td>Une exécution concrète d'un workflow.</td>
+            <td>Un run Jenkins / GitHub Actions</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Anatomie d'un Workflow</h3>
+    <p>Chaque workflow se compose de trois parties :</p>
+
+    <div class="pipeline">
+      <div class="pipe-stage">
+        <div class="pipe-box">
+          <div class="pipe-icon">🎯</div>
+          <div class="pipe-label">Trigger</div>
+          <div class="pipe-sub">Quand lancer ?</div>
+        </div>
+      </div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-stage">
+        <div class="pipe-box">
+          <div class="pipe-icon">🏗️</div>
+          <div class="pipe-label">Build</div>
+          <div class="pipe-sub">Compilation</div>
+        </div>
+      </div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-stage">
+        <div class="pipe-box">
+          <div class="pipe-icon">🧪</div>
+          <div class="pipe-label">Test</div>
+          <div class="pipe-sub">Unit & UI Tests</div>
+        </div>
+      </div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-stage">
+        <div class="pipe-box">
+          <div class="pipe-icon">📦</div>
+          <div class="pipe-label">Archive</div>
+          <div class="pipe-sub">Packaging</div>
+        </div>
+      </div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-stage">
+        <div class="pipe-box">
+          <div class="pipe-icon">🚀</div>
+          <div class="pipe-label">Deploy</div>
+          <div class="pipe-sub">TestFlight / App Store</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Type de Trigger</th>
+            <th>Description</th>
+            <th>Cas d'usage</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="badge badge-blue">Branch Changes</span></td>
+            <td>Push sur une ou plusieurs branches</td>
+            <td>CI sur chaque commit <code>develop</code></td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-purple">Pull Request</span></td>
+            <td>Ouverture/mise à jour d'une PR</td>
+            <td>Gate avant merge</td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-green">Tag</span></td>
+            <td>Push d'un tag Git</td>
+            <td>Release <code>v1.2.0</code></td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-blue">Schedule</span></td>
+            <td>Planification horaire/quotidienne</td>
+            <td>Nightly build</td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-purple">Manual</span></td>
+            <td>Déclenchement manuel</td>
+            <td>Release on-demand</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ── 03 SETUP ── -->
+  <section id="setup">
+    <div class="section-header">
+      <span class="section-num">03</span>
+      <div class="section-line"></div>
+    </div>
+    <h2>Première <em>configuration</em></h2>
+    <p>Voici comment activer Xcode Cloud sur un projet existant en quelques minutes.</p>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-line">
+          <div class="step-dot">1</div>
+          <div class="step-connector"></div>
+        </div>
+        <div class="step-content">
+          <h4>Ouvrir le Report Navigator</h4>
+          <p>Dans Xcode, allez dans <strong>Product → Xcode Cloud → Create Workflow</strong>. Xcode détecte automatiquement votre target principale.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-line">
+          <div class="step-dot">2</div>
+          <div class="step-connector"></div>
+        </div>
+        <div class="step-content">
+          <h4>Sélectionner le Product</h4>
+          <p>Choisissez l'app (ou framework) à builder. Xcode listera toutes les targets de votre workspace.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-line">
+          <div class="step-dot">3</div>
+          <div class="step-connector"></div>
+        </div>
+        <div class="step-content">
+          <h4>Connecter votre dépôt Git</h4>
+          <p>Xcode demande une autorisation OAuth sur GitHub / GitLab / Bitbucket. Accordez l'accès au dépôt concerné.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-line">
+          <div class="step-dot">4</div>
+          <div class="step-connector"></div>
+        </div>
+        <div class="step-content">
+          <h4>Confirmer l'accord développeur</h4>
+          <p>Un accord légal App Store Connect doit être signé par l'Account Holder. Cela active la facturation Xcode Cloud.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-line">
+          <div class="step-dot">5</div>
+          <div class="step-connector"></div>
+        </div>
+        <div class="step-content">
+          <h4>Premier build automatique</h4>
+          <p>Xcode lance immédiatement un build de validation. Suivez le log en temps réel dans le panneau Xcode Cloud.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="tip">
+      <strong>✅ Tarification :</strong> 25 heures de compute/mois incluses gratuitement avec tout Developer Program actif. Au-delà : ~50h/mois (~15€), ~100h/mois (~30€), ~250h/mois (~60€).
+    </div>
+  </section>
+
+  <!-- ── 04 WORKFLOW ── -->
+  <section id="workflow">
+    <div class="section-header">
+      <span class="section-num">04</span>
+      <div class="section-line"></div>
+    </div>
+    <h2>Configurer un <em>Workflow</em></h2>
+    <p>Les workflows se configurent visuellement dans Xcode <em>ou</em> via App Store Connect. Voici la structure d'un workflow complet avec custom build scripts.</p>
+
+    <h3>Structure du fichier ci_scripts</h3>
+    <p>Xcode Cloud recherche des scripts dans un dossier spécial à la racine de votre repo :</p>
+
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-dots"><span></span><span></span><span></span></div>
+        <span>Structure du répertoire</span>
+      </div>
+      <div class="code-body">
+        <pre><span class="tag">MyApp/</span>
+├── <span class="tag">MyApp.xcodeproj</span>
+├── <span class="tag">MyApp/</span>            <span class="cmt"># Sources Swift</span>
+└── <span class="tag">ci_scripts/</span>        <span class="cmt"># 📁 Scripts Xcode Cloud</span>
+    ├── <span class="key">ci_post_clone.sh</span>   <span class="cmt"># Après le clone</span>
+    ├── <span class="key">ci_pre_xcodebuild.sh</span> <span class="cmt"># Avant xcodebuild</span>
+    └── <span class="key">ci_post_xcodebuild.sh</span> <span class="cmt"># Après xcodebuild</span></pre>
+      </div>
+    </div>
+
+    <h3>Script post-clone : installer les dépendances</h3>
+
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-dots"><span></span><span></span><span></span></div>
+        <span>ci_scripts/ci_post_clone.sh</span>
+      </div>
+      <div class="code-body">
+        <pre><span class="cmt">#!/bin/sh
+# Ce script s'exécute après le git clone</span>
+
+<span class="kw">set</span> -e  <span class="cmt"># Stoppe le script en cas d'erreur</span>
+
+<span class="cmt">## ── Homebrew ──────────────────────────────────</span>
+<span class="fn">echo</span> <span class="str">"Installing Homebrew..."</span>
+<span class="fn">/bin/bash</span> -c <span class="str">"$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"</span>
+<span class="kw">export</span> <span class="var">PATH</span>=<span class="str">"/opt/homebrew/bin:$PATH"</span>
+
+<span class="cmt">## ── Ruby gems (Fastlane en complément) ────────</span>
+<span class="fn">brew</span> install rbenv ruby-build
+<span class="kw">export</span> <span class="var">RBENV_ROOT</span>=<span class="str">"$HOME/.rbenv"</span>
+
+<span class="cmt">## ── Swift Package Manager ──────────────────────</span>
+<span class="cmt"># Résolu automatiquement par Xcode Cloud</span>
+<span class="cmt"># Mais si vous avez des packages privés :</span>
+<span class="fn">echo</span> <span class="str">"machine github.com login $CI_APP_STORE_CONNECT_KEY_ISSUER_ID"</span> >> ~/.netrc
+<span class="fn">chmod</span> 600 ~/.netrc
+
+<span class="fn">echo</span> <span class="str">"✅ Post-clone terminé"</span></pre>
+      </div>
+    </div>
+
+    <h3>Variables d'environnement disponibles</h3>
+    <p>Xcode Cloud expose automatiquement ces variables dans vos scripts :</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Variable</th><th>Valeur exemple</th><th>Utilité</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>CI_XCODE_CLOUD</code></td><td><code>TRUE</code></td><td>Détecter l'environnement CI</td></tr>
+          <tr><td><code>CI_PRODUCT</code></td><td><code>MyApp</code></td><td>Nom du product</td></tr>
+          <tr><td><code>CI_WORKFLOW</code></td><td><code>Production Release</code></td><td>Nom du workflow actif</td></tr>
+          <tr><td><code>CI_BUILD_NUMBER</code></td><td><code>42</code></td><td>Numéro de build incrémental</td></tr>
+          <tr><td><code>CI_BRANCH</code></td><td><code>main</code></td><td>Branche Git courante</td></tr>
+          <tr><td><code>CI_TAG</code></td><td><code>v2.1.0</code></td><td>Tag Git si applicable</td></tr>
+          <tr><td><code>CI_COMMIT</code></td><td><code>a3f9b2c</code></td><td>SHA du commit</td></tr>
+          <tr><td><code>CI_PULL_REQUEST_NUMBER</code></td><td><code>87</code></td><td>Numéro de la PR</td></tr>
+          <tr><td><code>CI_DERIVED_DATA_PATH</code></td><td><code>/tmp/…</code></td><td>Chemin DerivedData</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note">
+      <strong>💡 Variables custom :</strong> Ajoutez vos propres variables (API keys, flags) directement dans l'éditeur de workflow Xcode ou App Store Connect. Marquez-les "Secret" pour qu'elles soient chiffrées.
+    </div>
+  </section>
+
+  <!-- ── 05 TESTS ── -->
+  <section id="tests">
+    <div class="section-header">
+      <span class="section-num">05</span>
+      <div class="section-line"></div>
+    </div>
+    <h2>Automatiser les <em>tests</em></h2>
+    <p>Xcode Cloud peut exécuter votre suite de tests sur des simulateurs et des appareils physiques gérés par Apple, sans aucune configuration de device farm.</p>
+
+    <h3>Configurer un plan de test</h3>
+    <p>Dans votre workflow, l'action "Test" référence un <strong>Test Plan</strong> (.xctestplan). Si vous n'en avez pas, Xcode Cloud utilise le scheme par défaut.</p>
+
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-dots"><span></span><span></span><span></span></div>
+        <span>MyAppTests.xctestplan (JSON)</span>
+      </div>
+      <div class="code-body">
+        <pre><span class="op">{</span>
+  <span class="key">"configurations"</span>: <span class="op">[</span>
+    <span class="op">{</span>
+      <span class="key">"id"</span>: <span class="str">"3A7F2B..."</span>,
+      <span class="key">"name"</span>: <span class="str">"CI Configuration"</span>,
+      <span class="key">"options"</span>: <span class="op">{</span>
+        <span class="key">"codeCoverage"</span>: <span class="num">true</span>,
+        <span class="key">"targetForVariableExpansion"</span>: <span class="op">{</span>
+          <span class="key">"containerPath"</span>: <span class="str">"container:MyApp.xcodeproj"</span>,
+          <span class="key">"identifier"</span>: <span class="str">"MyApp"</span>
+        <span class="op">}</span>,
+        <span class="key">"environmentVariableEntries"</span>: <span class="op">[</span>
+          <span class="op">{</span> <span class="key">"key"</span>: <span class="str">"CI_ENV"</span>, <span class="key">"value"</span>: <span class="str">"xcode_cloud"</span> <span class="op">}</span>
+        <span class="op">]</span>
+      <span class="op">}</span>
+    <span class="op">}</span>
+  <span class="op">]</span>,
+  <span class="key">"testTargets"</span>: <span class="op">[</span>
+    <span class="op">{</span>
+      <span class="key">"target"</span>: <span class="op">{</span>
+        <span class="key">"containerPath"</span>: <span class="str">"container:MyApp.xcodeproj"</span>,
+        <span class="key">"identifier"</span>: <span class="str">"MyAppTests"</span>,
+        <span class="key">"name"</span>: <span class="str">"MyAppTests"</span>
+      <span class="op">}</span>
+    <span class="op">},</span>
+    <span class="op">{</span>
+      <span class="key">"target"</span>: <span class="op">{</span>
+        <span class="key">"containerPath"</span>: <span class="str">"container:MyApp.xcodeproj"</span>,
+        <span class="key">"identifier"</span>: <span class="str">"MyAppUITests"</span>,
+        <span class="key">"name"</span>: <span class="str">"MyAppUITests"</span>
+      <span class="op">}</span>
+    <span class="op">}</span>
+  <span class="op">]</span>
+<span class="op">}</span></pre>
+      </div>
+    </div>
+
+    <h3>Sélection des appareils de test</h3>
+    <p>Dans l'éditeur de workflow, la section <strong>Test Destinations</strong> permet de choisir :</p>
+
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-icon">📱</div>
+        <h4>Simulateurs recommandés</h4>
+        <p>Apple met automatiquement à jour la liste. Option "Recommended" = derniers iPhones et iPads simulés.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">🔧</div>
+        <h4>Simulateurs spécifiques</h4>
+        <p>Ciblez une version iOS précise : iOS 16.4, iOS 17.2, etc. Utile pour la rétrocompatibilité.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">📲</div>
+        <h4>Appareils physiques</h4>
+        <p>Devices enregistrés dans votre Developer Program (via TestFlight ou portail développeur).</p>
+      </div>
+    </div>
+
+    <h3>Détecter Xcode Cloud dans les tests</h3>
+
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-dots"><span></span><span></span><span></span></div>
+        <span>Swift – Ignorer les tests réseau en CI</span>
+      </div>
+      <div class="code-body">
+        <pre><span class="kw">import</span> <span class="fn">XCTest</span>
+
+<span class="kw">final class</span> <span class="fn">NetworkTests</span>: <span class="fn">XCTestCase</span> <span class="op">{</span>
+
+    <span class="kw">override func</span> <span class="fn">setUp</span>() <span class="kw">async throws</span> <span class="op">{</span>
+        <span class="cmt">// Sauter les tests réseau en environnement CI</span>
+        <span class="kw">let</span> <span class="var">isCI</span> = <span class="fn">ProcessInfo</span>.processInfo.environment[<span class="str">"CI_XCODE_CLOUD"</span>] <span class="op">!=</span> <span class="kw">nil</span>
+        <span class="kw">try</span> <span class="fn">XCTSkipIf</span>(isCI, <span class="str">"Tests réseau ignorés en CI"</span>)
+    <span class="op">}</span>
+
+    <span class="kw">func</span> <span class="fn">testAPIResponse</span>() <span class="kw">async throws</span> <span class="op">{</span>
+        <span class="kw">let</span> <span class="var">url</span> = <span class="fn">URL</span>(string: <span class="str">"https://api.myapp.com/health"</span>)<span class="op">!</span>
+        <span class="kw">let</span> (<span class="var">data</span>, <span class="var">response</span>) = <span class="kw">try await</span> <span class="fn">URLSession</span>.shared.<span class="fn">data</span>(from: url)
+        <span class="fn">XCTAssertEqual</span>((response <span class="kw">as?</span> <span class="fn">HTTPURLResponse</span>)?.<span class="var">statusCode</span>, <span class="num">200</span>)
+    <span class="op">}</span>
+<span class="op">}</span></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── 06 DEPLOY ── -->
+  <section id="deploy">
+    <div class="section-header">
+      <span class="section-num">06</span>
+      <div class="section-line"></div>
+    </div>
+    <h2>Déploiement <em>automatisé</em></h2>
+    <p>Xcode Cloud peut distribuer automatiquement votre app après un build réussi via plusieurs canaux.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Canal</th><th>Audience</th><th>Action Post-Build</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>TestFlight Interne</strong></td>
+            <td>Membres de l'équipe App Store Connect</td>
+            <td>Publish to TestFlight (Internal)</td>
+          </tr>
+          <tr>
+            <td><strong>TestFlight Externe</strong></td>
+            <td>Testeurs bêta publics</td>
+            <td>Publish to TestFlight (External) + revue Apple</td>
+          </tr>
+          <tr>
+            <td><strong>App Store</strong></td>
+            <td>Tous les utilisateurs</td>
+            <td>Publish to App Store (soumission manuelle ou auto)</td>
+          </tr>
+          <tr>
+            <td><strong>Registre interne</strong></td>
+            <td>Distribution ad hoc / enterprise</td>
+            <td>Archive + export IPA via script custom</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Workflow de release type</h3>
+
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-dots"><span></span><span></span><span></span></div>
+        <span>ci_scripts/ci_pre_xcodebuild.sh – Bump build number</span>
+      </div>
+      <div class="code-body">
+        <pre><span class="cmt">#!/bin/sh
+# Incrémente automatiquement le build number avant chaque archive</span>
+
+<span class="kw">set</span> -e
+
+<span class="kw">if</span> [[ <span class="str">"$CI_XCODEBUILD_ACTION"</span> == <span class="str">"archive"</span> ]]; then
+  <span class="fn">echo</span> <span class="str">"🔢 Mise à jour du Build Number → $CI_BUILD_NUMBER"</span>
+
+  <span class="cmt"># Utilise la variable CI_BUILD_NUMBER fournie par Xcode Cloud</span>
+  <span class="fn">agvtool</span> new-version -all <span class="str">"$CI_BUILD_NUMBER"</span>
+
+  <span class="fn">echo</span> <span class="str">"✅ CFBundleVersion = $CI_BUILD_NUMBER"</span>
+<span class="kw">fi</span></pre>
+      </div>
+    </div>
+
+    <h3>Notifications Slack / Email</h3>
+    <p>Dans App Store Connect → Xcode Cloud → votre workflow → <strong>Post-Actions</strong>, configurez des notifications :</p>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-line">
+          <div class="step-dot">1</div>
+          <div class="step-connector"></div>
+        </div>
+        <div class="step-content">
+          <h4>Ajouter une Post-Action "Notify"</h4>
+          <p>Choisissez les événements : succès, échec, annulation, ou tous.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-line">
+          <div class="step-dot">2</div>
+          <div class="step-connector"></div>
+        </div>
+        <div class="step-content">
+          <h4>Configurer les destinataires</h4>
+          <p>Email des membres App Store Connect ou webhook Slack (via script dans ci_post_xcodebuild.sh).</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-line">
+          <div class="step-dot">3</div>
+          <div class="step-connector"></div>
+        </div>
+        <div class="step-content">
+          <h4>Webhook Slack custom</h4>
+          <p>Utilisez <code>$CI_BUILD_NUMBER</code>, <code>$CI_BRANCH</code> pour composer un message riche avec les infos du build.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-dots"><span></span><span></span><span></span></div>
+        <span>ci_scripts/ci_post_xcodebuild.sh – Notification Slack</span>
+      </div>
+      <div class="code-body">
+        <pre><span class="cmt">#!/bin/sh</span>
+<span class="kw">set</span> -e
+
+<span class="cmt"># Notifier Slack après chaque build (succès ou échec)</span>
+<span class="var">STATUS</span>=<span class="str">"✅ Succès"</span>
+<span class="kw">if</span> [[ <span class="str">"$CI_XCODEBUILD_EXIT_CODE"</span> != <span class="str">"0"</span> ]]; then
+  <span class="var">STATUS</span>=<span class="str">"❌ Échec"</span>
+<span class="kw">fi</span>
+
+<span class="var">MESSAGE</span>=<span class="str">"{
+  \"text\": \"$STATUS · *$CI_PRODUCT* #$CI_BUILD_NUMBER · branche \`$CI_BRANCH\`\"
+}"</span>
+
+<span class="fn">curl</span> -s -X POST \
+  -H <span class="str">'Content-type: application/json'</span> \
+  --data <span class="str">"$MESSAGE"</span> \
+  <span class="str">"$SLACK_WEBHOOK_URL"</span>  <span class="cmt"># Variable secrète dans le workflow</span></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── 07 AVANCÉ ── -->
+  <section id="avance">
+    <div class="section-header">
+      <span class="section-num">07</span>
+      <div class="section-line"></div>
+    </div>
+    <h2>Techniques <em>avancées</em></h2>
+
+    <h3>Multi-workflow par environnement</h3>
+    <p>Créez plusieurs workflows ciblant des branches différentes avec des configurations distinctes :</p>
+
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-icon">🌿</div>
+        <h4>Workflow "Develop"</h4>
+        <p>Trigger : push sur <code>develop</code><br>Actions : Build + Test<br>Post-action : TestFlight interne</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">🔀</div>
+        <h4>Workflow "PR Gate"</h4>
+        <p>Trigger : Pull Request<br>Actions : Build + Test (complet)<br>Post-action : Status Check GitHub</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">🏷️</div>
+        <h4>Workflow "Release"</h4>
+        <p>Trigger : Tag <code>v*.*.*</code><br>Actions : Build + Archive<br>Post-action : App Store Connect</p>
+      </div>
+    </div>
+
+    <h3>Utiliser CocoaPods en CI</h3>
+
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-dots"><span></span><span></span><span></span></div>
+        <span>ci_scripts/ci_post_clone.sh – CocoaPods</span>
+      </div>
+      <div class="code-body">
+        <pre><span class="cmt">#!/bin/sh</span>
+<span class="kw">set</span> -e
+
+<span class="fn">echo</span> <span class="str">"🍫 Installation CocoaPods..."</span>
+
+<span class="cmt"># Homebrew est disponible sur les agents Xcode Cloud</span>
+<span class="fn">brew</span> install cocoapods
+
+<span class="cmt"># Naviguer vers le dossier contenant le Podfile</span>
+<span class="fn">cd</span> <span class="str">"$CI_PRIMARY_REPOSITORY_PATH"</span>
+
+<span class="cmt"># Pod install avec repo local pour éviter les timeouts</span>
+<span class="fn">pod</span> install --repo-update
+
+<span class="fn">echo</span> <span class="str">"✅ CocoaPods installé avec succès"</span></pre>
+      </div>
+    </div>
+
+    <h3>Accéder aux artefacts de build</h3>
+    <p>Xcode Cloud conserve tous les artefacts de chaque build (IPA, logs, rapports de tests, captures d'écran) accessibles depuis :</p>
+    <p>App Store Connect → Xcode Cloud → Builds → [numéro de build] → <strong>Artifacts</strong>. Les artifacts sont disponibles pendant 30 jours.</p>
+
+    <h3>Bonnes pratiques</h3>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Pratique</th><th>Raison</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Toujours mettre <code>set -e</code> dans vos scripts</td><td>Stoppe le build si une commande échoue</td></tr>
+          <tr><td>Committer le <code>Podfile.lock</code> / <code>Package.resolved</code></td><td>Builds reproductibles</td></tr>
+          <tr><td>Exclure les secrets du code source</td><td>Utiliser les variables secrètes du workflow</td></tr>
+          <tr><td>Utiliser des Test Plans</td><td>Contrôle granulaire de quels tests tournent en CI</td></tr>
+          <tr><td>Nightly builds sur <code>main</code></td><td>Détecte les régressions non liées aux PRs</td></tr>
+          <tr><td>Archiver uniquement sur tag/main</td><td>Économise les heures de compute</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tip">
+      <strong>🧠 Astuce :</strong> L'API App Store Connect (REST) permet de déclencher des builds Xcode Cloud programmatiquement, de lister les résultats et de télécharger les artefacts. Utile pour intégrer Xcode Cloud dans des outils externes ou des dashboards maison.
+    </div>
+
+    <div class="note">
+      <strong>📚 Pour aller plus loin :</strong> Documentation officielle Apple : <em>developer.apple.com/xcode-cloud</em> · WWDC sessions : "Meet Xcode Cloud" (WWDC21), "Customize your advanced Xcode Cloud workflows" (WWDC22), "Simplify distribution in Xcode and Xcode Cloud" (WWDC23).
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div style="margin-bottom:8px; color: var(--accent); font-size:18px;">☁</div>
+  Xcode Cloud Tutorial · Apple CI/CD Natif<br>
+  <span style="color: rgba(112,112,160,0.5); font-size:11px;">Xcode 14+ · App Store Connect · Swift</span>
+</footer>
+
+</body>
+</html>
